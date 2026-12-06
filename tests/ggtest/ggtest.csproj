@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline checks for Game Guards: stand-ins for the game types, plus Cecil reads of the real DLLs. .NET Framework can't run
+       Unity or RoR2 code, so checks that need the real game print SKIP. Run tools\run_tests.ps1. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>ggtest</AssemblyName>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x86</PlatformTarget>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <FrameworkPathOverride>$(USERPROFILE)\.nuget\packages\microsoft.netframework.referenceassemblies.net472\1.0.3\build\.NETFramework\v4.7.2</FrameworkPathOverride>
+    <!-- Machine paths: override with -p:RoR2Profile=... / -p:RoR2Managed=... -->
+    <RoR2Profile Condition="'$(RoR2Profile)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\RiskOfRain2\profiles\Default</RoR2Profile>
+    <RoR2Managed Condition="'$(RoR2Managed)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Risk of Rain 2\Risk of Rain 2_Data\Managed</RoR2Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="GameGuards"><HintPath>$(MSBuildThisFileDirectory)..\..\bin\Release\net472\GameGuards.dll</HintPath></Reference>
+    <Reference Include="BepInEx"><HintPath>$(RoR2Profile)\BepInEx\core\BepInEx.dll</HintPath></Reference>
+    <Reference Include="0Harmony"><HintPath>$(RoR2Profile)\BepInEx\core\0Harmony.dll</HintPath></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(RoR2Profile)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(RoR2Profile)\BepInEx\core\MonoMod.Utils.dll</HintPath></Reference>
+    <Reference Include="Mono.Cecil"><HintPath>$(RoR2Profile)\BepInEx\core\Mono.Cecil.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RoR2Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="netstandard"><HintPath>$(RoR2Managed)\netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

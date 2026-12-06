@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game Guards: BepInEx 5 preloader patcher for Risk of Rain 2, one piece of the CompatShield split. Build: dotnet build -c Release -->
+  <PropertyGroup>
+    <!-- netstandard2.1 is what ships to the game; net472 exists so tests\ggtest can run on Windows' .NET Framework. -->
+    <TargetFrameworks>netstandard2.1;net472</TargetFrameworks>
+    <AssemblyName>GameGuards</AssemblyName>
+    <RootNamespace>GameGuards</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>0.1.0</Version>
+    <Description>Guards for Risk of Rain 2 game code that repeats an error every tick, crashes on quit or stops a mod loading after an update.</Description>
+    <Authors>Isaiah Anson (Mentalize)</Authors>
+    <Company>Isaiah Anson (Mentalize)</Company>
+    <Copyright>Copyright (c) 2026 Isaiah Anson (Mentalize). PolyForm Noncommercial License 1.0.0.</Copyright>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+    <!-- Keep local folder paths out of the DLL and PDB. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=.</PathMap>
+    <!-- BepInEx.dll is marked x86; this patcher is AnyCPU on purpose, like every BepInEx 5 mod. -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <!-- References come from a mod manager profile that has BepInExPack installed. Override with -p:RoR2Profile=... -->
+    <RoR2Profile Condition="'$(RoR2Profile)' == ''">$(APPDATA)\Thunderstore Mod Manager\DataFolder\RiskOfRain2\profiles\Default</RoR2Profile>
+    <!-- Unity's core module, not shipped. Override with -p:RoR2Managed=... -->
+    <RoR2Managed Condition="'$(RoR2Managed)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Risk of Rain 2\Risk of Rain 2_Data\Managed</RoR2Managed>
+  </PropertyGroup>
+
+  <!-- Thunderstore AI disclosure: wiki.thunderstore.io/llms-and-ai-generated-files -->
+  <ItemGroup>
+    <AssemblyMetadata Include="AI_Assisted_Creation" Value="This assembly was created with the assistance of Generative AI: the code was written with Claude under the author's direction." />
+    <AssemblyMetadata Include="AI_Model_Vendor" Value="Anthropic (Claude)" />
+  </ItemGroup>
+
+  <!-- Use the cached .NET Framework reference assemblies directly, so building never needs a download. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net472'">
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <FrameworkPathOverride>$(USERPROFILE)\.nuget\packages\microsoft.netframework.referenceassemblies.net472\1.0.3\build\.NETFramework\v4.7.2</FrameworkPathOverride>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="netstandard"><HintPath>$(RoR2Managed)\netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!-- The test harness (its own project) and the scripts live under this folder: keep them out of this build. -->
+  <ItemGroup>
+    <Compile Remove="tests\**;tools\**;dist\**" />
+    <None Remove="tests\**;tools\**;dist\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(RoR2Profile)\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(RoR2Profile)\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Mono.Cecil"><HintPath>$(RoR2Profile)\BepInEx\core\Mono.Cecil.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(RoR2Profile)\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(RoR2Profile)\BepInEx\core\MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(RoR2Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Addressables"><HintPath>$(RoR2Managed)\Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ResourceManager"><HintPath>$(RoR2Managed)\Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
