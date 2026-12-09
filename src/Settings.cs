@@ -20,7 +20,7 @@ namespace GameGuards
         public const string Loops = "1. Error loops", Loading = "2. Loading", Sound = "3. Sound", Combat = "4. Combat";
 
         public bool BlastTargetGuard = true, StatsRetryGuard = true, OverlapHitGuard = true, DotTickGuard = true, BulletHitGuard = true,
-            TotemTetherGuard = true, HookReelGuard = true;
+            TotemTetherGuard = true, HookReelGuard = true, InvalidatorShotGuard = true;
         public bool OutdatedHookGuard = true, MovedAssetRedirect = true;
         public bool QuitCrashGuard = true, OrphanSoundGuard = true;
         public bool StunDurationFix = true, RexFlowerRootFix = true;
@@ -56,6 +56,9 @@ namespace GameGuards
                 "A Sacrifice totem whose first pick is gone used to throw every tick. Its tether moves to the next pick instead. Every PC."),
             E(Loops, "HookReelGuard", "ErrorLoopGuards",
                 "A grapple whose owner or target is gone used to throw every tick while it reeled. Every PC."),
+            E(Loops, "InvalidatorShotGuard", null,
+                "A Solus Invalidator with no character motor used to fire its lobbed shot again every physics tick (a looping explosion " +
+                "sound in one spot). Its shot now ends after one throw. New in Game Guards, so there is nothing to copy. Every PC."),
             E(Loading, "OutdatedHookGuard", "OutdatedHookGuard",
                 "A hook a game update broke is skipped, so the rest of that mod keeps loading, and removing a hook that was never " +
                 "added is ignored. Hooks an unofficial patch handles itself are left to it. Every PC."),
@@ -90,7 +93,7 @@ namespace GameGuards
             var path = Path.Combine(configDir, FileName);
             bool firstLaunch = !File.Exists(path);
             var oldPath = Path.Combine(configDir, SettingsImport.OldFileName);
-            var oldKeys = All.Select(e => e.OldKey).Distinct().ToList();
+            var oldKeys = All.Where(e => e.OldKey != null).Select(e => e.OldKey).Distinct().ToList();   // a guard new in Game Guards has none
             var imported = new Dictionary<string, string>();
             if (firstLaunch)
             {
@@ -112,7 +115,7 @@ namespace GameGuards
             foreach (var e in All)
             {
                 var entry = file.Bind(e.Section, e.Key, e.Default, e.Description);
-                if (imported.TryGetValue(e.OldKey, out var raw))
+                if (e.OldKey != null && imported.TryGetValue(e.OldKey, out var raw))
                 {
                     object value = null;
                     try { value = TomlTypeConverter.ConvertToValue(raw, typeof(bool)); }

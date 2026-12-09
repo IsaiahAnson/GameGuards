@@ -1,6 +1,6 @@
 # Game Guards
 
-**Status:** private test build (0.1.0). Not published anywhere.
+**Status:** private test build (0.2.0). Not published anywhere.
 
 Guards for Risk of Rain 2's own code: errors that repeat every physics tick, a crash at quit, hooks and asset paths an update broke, looping sounds left behind, and two spots in combat where the game's own code throws. They aim at the game's code, not at any one mod.
 
@@ -49,6 +49,11 @@ Who needs it: every PC. Turn it off: `TotemTetherGuard = false`.
 **A grapple whose owner or target is gone**
 What this changes: the grapple's reel fails cleanly instead of throwing every tick.
 Who needs it: every PC. Turn it off: `HookReelGuard = false`.
+
+**A Solus Invalidator with no character motor**
+What we saw: on 2026-12-09, 15,595 null errors in a few minutes from one Invalidator's lobbed shot, with an explosion sound looping in one spot. The game fires the shot, then throws pushing the Invalidator back, before it can end the attack, so it fires again every physics tick.
+What this changes: that one error is caught when the Invalidator has no motor, so the shot goes out once and the attack ends. Any other error goes on as before.
+Who needs it: every PC. Turn it off: `InvalidatorShotGuard = false`. New in Game Guards: CompatShield has no copy, so it applies with CompatShield installed too.
 
 ### Loading
 

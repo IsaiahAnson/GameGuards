@@ -139,6 +139,8 @@ namespace GameGuards
             if (plan.Run("TotemTetherGuard")) Guarded("TotemTetherGuard", () => TotemTetherGuard.Apply(h, ror2));
             if (plan.Run("RexFlowerRootFix")) Guarded("RexFlowerRootFix", () => FlowerRootFix.Apply(h, ror2));
             if (plan.Run("StunDurationFix")) Guarded("StunDurationFix", () => StunDurationFix.Apply(h, ror2));
+            // New in Game Guards, so CompatShield has no copy to step aside for.
+            if (Config.InvalidatorShotGuard) Guarded("InvalidatorShotGuard", () => InvalidatorShotGuard.Apply(h, ror2));
         }
 
         static void Guarded(string entry, Action apply)
