@@ -7,7 +7,7 @@
     <RootNamespace>GameGuards</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>Guards for Risk of Rain 2 game code that repeats an error every tick, crashes on quit or stops a mod loading after an update.</Description>
     <Authors>Isaiah Anson (Mentalize)</Authors>
     <Company>Isaiah Anson (Mentalize)</Company>

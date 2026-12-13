@@ -1,6 +1,6 @@
 {
   "name": "GameGuards",
-  "version_number": "0.1.0",
+  "version_number": "0.2.0",
   "website_url": "",
   "description": "Guards for game code: errors that repeat every tick, a crash at quit, hooks and asset paths an update broke, looping sounds left behind. Every PC. Private test build.",
   "dependencies": [

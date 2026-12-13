@@ -19,7 +19,7 @@ using Cecil = Mono.Cecil;
 using Cil = Mono.Cecil.Cil;
 
 public static partial class Program {
-    static readonly string[] Modes = { "blastguard", "statsguard", "overlapguard", "dotguard", "bulletguard", "totem", "hookreel", "quitcrash",
+    static readonly string[] Modes = { "blastguard", "statsguard", "overlapguard", "dotguard", "bulletguard", "totem", "hookreel", "invalidator", "quitcrash",
         "flower", "soh", "sohcall", "tracer", "outdatedhook", "assetredirect", "rexflower", "stun", "dispatchguard",
         "settings", "stepaside", "dispatch", "hookdefer", "loadpath" };
     const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;
@@ -27,11 +27,13 @@ public static partial class Program {
     static void Check(string name, bool ok) { Console.WriteLine($"{(ok ? "PASS" : "FAIL")}  {name}"); if (!ok) failures++; }
     static void Skip(string name) => Console.WriteLine("SKIP  " + name);
 
-    // The 13 settings in file order, and the CompatShield key each one's first launch copies from.
+    // The 14 settings in file order, and the CompatShield key each one's first launch copies from.
     static readonly string[] Keys = { "BlastTargetGuard", "StatsRetryGuard", "OverlapHitGuard", "DotTickGuard", "BulletHitGuard", "TotemTetherGuard",
-        "HookReelGuard", "OutdatedHookGuard", "MovedAssetRedirect", "QuitCrashGuard", "OrphanSoundGuard", "StunDurationFix", "RexFlowerRootFix" };
-    static string OldKeyOf(string key) => key == "OrphanSoundGuard" ? "StuckSoundFixes" : key == "RexFlowerRootFix" ? "RexFlowerFixes"
+        "HookReelGuard", "InvalidatorShotGuard", "OutdatedHookGuard", "MovedAssetRedirect", "QuitCrashGuard", "OrphanSoundGuard", "StunDurationFix", "RexFlowerRootFix" };
+    static string OldKeyOf(string key) => key == "InvalidatorShotGuard" ? null : key == "OrphanSoundGuard" ? "StuckSoundFixes" : key == "RexFlowerRootFix" ? "RexFlowerFixes"
         : Array.IndexOf(Keys, key) < 7 ? "ErrorLoopGuards" : key;
+    // The 13 settings that copy from a CompatShield key (all but InvalidatorShotGuard, new in Game Guards).
+    static readonly string[] Imported = Keys.Where(k => OldKeyOf(k) != null).ToArray();
     static readonly string[] OldKeys = { "ErrorLoopGuards", "OutdatedHookGuard", "MovedAssetRedirect", "QuitCrashGuard", "StuckSoundFixes", "StunDurationFix", "RexFlowerFixes" };
 
     static int Main(string[] argv) {
@@ -62,6 +64,7 @@ public static partial class Program {
                 case "bulletguard": BulletGuardCheck(profile); break;
                 case "totem": TotemCheck(managed); break;
                 case "hookreel": failures += HookReelCheck(managed); break;
+                case "invalidator": failures += InvalidatorCheck(managed); break;
                 case "quitcrash": failures += QuitCrashCheck(managed, profile); break;
                 case "flower": FlowerPatchCheck(managed); break;
                 case "soh": SohPatchCheck(managed); break;
@@ -124,13 +127,13 @@ public static partial class Program {
     static void SettingsCheck(string profile) {
         var keys = Settings.All.Select(e => e.Key).ToArray();
         var fields = typeof(Settings).GetFields(BindingFlags.Public | BindingFlags.Instance).Select(f => f.Name).ToArray();
-        Check("settings: the 13 guards, in file order, each a bool field of the same name, and every field is a setting",
+        Check("settings: the 14 guards, in file order, each a bool field of the same name, and every field is a setting",
             keys.SequenceEqual(Keys) && keys.OrderBy(k => k).SequenceEqual(fields.OrderBy(f => f)) && keys.All(k => typeof(Settings).GetField(k).FieldType == typeof(bool)));
         var d = Settings.Defaults();
         Check("settings: every guard defaults to on, as in CompatShield", Settings.All.All(e => e.Default) && Values(d).All(v => v) && d.AnyOn && d.OffGuards().Count == 0);
         Check("settings: each copies from its CompatShield key (ErrorLoopGuards to the 7 loop guards, StuckSoundFixes to OrphanSoundGuard, RexFlowerFixes to RexFlowerRootFix, the other 4 by name)",
             Settings.All.All(e => e.OldKey == OldKeyOf(e.Key)) && Settings.All.Count(e => e.OldKey == "ErrorLoopGuards") == 7
-            && Settings.All.Select(e => e.OldKey).Distinct().SequenceEqual(OldKeys));
+            && Settings.All.Where(e => e.OldKey != null).Select(e => e.OldKey).Distinct().SequenceEqual(OldKeys) && Settings.All.Count(e => e.OldKey == null) == 1);
         Check("settings: each description says who needs it",
             Settings.All.All(e => e.Description.EndsWith("Host only.") || e.Description.EndsWith("Every PC.") || e.Description.EndsWith("Each PC, for the characters it runs.")));
         Check("settings: the sections are numbered so BepInEx keeps them in order",
@@ -157,24 +160,24 @@ public static partial class Program {
             var oldBefore = File.ReadAllBytes(old);
             var s = Load(a);
             Show();
-            Check("settings import: all 13 values come over from the 7 keys", Values(s).All(v => !v) && !s.AnyOn);
+            Check("settings import: all 13 copied values come over from the 7 keys; InvalidatorShotGuard (no CompatShield key) stays on", OffIn(s).SequenceEqual(Imported) && s.InvalidatorShotGuard);
             Check("settings import: one info line says what was copied, in key order",
-                info.Count == 1 && info[0] == "First launch: copied 13 of 13 settings from local.compatshield.cfg (ErrorLoopGuards = false, OutdatedHookGuard = false, " +
+                info.Count == 1 && info[0] == "First launch: copied 13 of 14 settings from local.compatshield.cfg (ErrorLoopGuards = false, OutdatedHookGuard = false, " +
                 "MovedAssetRedirect = false, QuitCrashGuard = false, StuckSoundFixes = false, StunDurationFix = false, RexFlowerFixes = false)");
-            Check("settings import: then one warning names every guard that came over off, in file order", warns.Count == 1 && warns[0] == OffLine(Keys)
+            Check("settings import: then one warning names every guard that came over off, in file order", warns.Count == 1 && warns[0] == OffLine(Imported)
                 && both.Count == 2 && both[0].StartsWith("I ") && both[1].StartsWith("W "));
             Check("settings import: the old file is left as it was", File.ReadAllBytes(old).SequenceEqual(oldBefore));
             var written = File.ReadAllText(Path.Combine(a, Settings.FileName));
             Check("settings import: the new file has the four sections and the copied values",
                 new[] { "[1. Error loops]", "[2. Loading]", "[3. Sound]", "[4. Combat]" }.All(written.Contains)
-                && Keys.All(k => Regex.IsMatch(written, "^" + k + @" = false\s*$", RegexOptions.Multiline)));
+                && Imported.All(k => Regex.IsMatch(written, "^" + k + @" = false\s*$", RegexOptions.Multiline)) && Regex.IsMatch(written, @"^InvalidatorShotGuard = true\s*$", RegexOptions.Multiline));
             Check("settings import: CompatShield's keys are not written to the new file",
                 !Regex.IsMatch(written, @"^(ErrorLoopGuards|StuckSoundFixes|RexFlowerFixes|MonsterLimit|OrphanLoopGuard|HookChurnFixes)\s*=", RegexOptions.Multiline));
 
             // Second launch: the piece's own file wins; the old file is not read again.
             File.WriteAllText(old, File.ReadAllText(old).Replace("= false", "= true"));
             var again = Load(a);
-            Check("settings import: later launches keep the piece's own values and log nothing", Values(again).All(v => !v) && both.Count == 0);
+            Check("settings import: later launches keep the piece's own values and log nothing", OffIn(again).SequenceEqual(Imported) && both.Count == 0);
 
             // Each old key alone: exactly its guards change, and the lines name them.
             bool each = true;
@@ -184,7 +187,7 @@ public static partial class Program {
                 var one = Load(dir);
                 var want = Keys.Where(k => OldKeyOf(k) == oldKey).ToList();
                 bool ok = OffIn(one).SequenceEqual(want) && one.OffGuards().SequenceEqual(want)
-                    && info.Count == 1 && info[0] == $"First launch: copied {want.Count} of 13 settings from local.compatshield.cfg ({oldKey} = false)"
+                    && info.Count == 1 && info[0] == $"First launch: copied {want.Count} of 14 settings from local.compatshield.cfg ({oldKey} = false)"
                     && warns.Count == 1 && warns[0] == OffLine(want);
                 if (!ok) { Console.WriteLine("    " + oldKey + ": off " + string.Join(",", OffIn(one))); Show(); }
                 each &= ok;
@@ -196,7 +199,7 @@ public static partial class Program {
             File.WriteAllText(Path.Combine(t, SettingsImport.OldFileName), string.Join("\n", OldKeys.Select(k => k + " = true")) + "\n");
             var allOn = Load(t);
             Check("settings import: values that are on come over with no warning", Values(allOn).All(v => v) && info.Count == 1
-                && info[0].StartsWith("First launch: copied 13 of 13 settings") && warns.Count == 0);
+                && info[0].StartsWith("First launch: copied 13 of 14 settings") && warns.Count == 0);
 
             // No old file: defaults, said once.
             var b = Directory.CreateDirectory(Path.Combine(root, "b")).FullName;
@@ -218,7 +221,7 @@ public static partial class Program {
             Show();
             Check("settings import: an unreadable value keeps its guards on and the other values still come over",
                 OffIn(bad).SequenceEqual(new[] { "StunDurationFix" }));
-            Check("settings import: ... it isn't counted as copied", info.Count == 1 && info[0] == "First launch: copied 1 of 13 settings from local.compatshield.cfg (StunDurationFix = false)");
+            Check("settings import: ... it isn't counted as copied", info.Count == 1 && info[0] == "First launch: copied 1 of 14 settings from local.compatshield.cfg (StunDurationFix = false)");
             Check("settings import: ... and one warning names it once, then the off warning",
                 warns.Count == 2 && warns[0] == "First launch: 1 value(s) in local.compatshield.cfg couldn't be read, so the guards they set stay on: ErrorLoopGuards = maybe"
                 && warns[1] == OffLine(new[] { "StunDurationFix" }));
@@ -242,7 +245,7 @@ public static partial class Program {
             Check("settings import: ... and Mentalize.GameGuards.cfg isn't written", !File.Exists(Path.Combine(l, Settings.FileName)));
             var unlocked = Load(l);
             Check("settings import: the next launch, unlocked, copies it", OffIn(unlocked).SequenceEqual(Keys.Take(7))
-                && info.Count == 1 && info[0].StartsWith("First launch: copied 7 of 13") && File.Exists(Path.Combine(l, Settings.FileName)));
+                && info.Count == 1 && info[0].StartsWith("First launch: copied 7 of 14") && File.Exists(Path.Combine(l, Settings.FileName)));
         } finally {
             try { Directory.Delete(root, true); } catch { }
         }
@@ -296,8 +299,8 @@ public static partial class Program {
         Check("stepaside: the plan covers the 12 guards applied at the first plugin, in CompatShield's order, with CompatShield's names for them",
             Plan.GameEntries.SequenceEqual(GameKeys) && Plan.Entries.Select(r => r[1]).SequenceEqual(ShieldClasses) && Plan.Entries.Select(r => r[2]).SequenceEqual(ShieldFields)
             && Plan.Entries.All(r => r.Length == 4));
-        Check("stepaside: every plan entry is a setting, and the only setting without one is OutdatedHookGuard",
-            Keys.Except(Plan.GameEntries).SequenceEqual(new[] { "OutdatedHookGuard" }) && Plan.GameEntries.All(Keys.Contains));
+        Check("stepaside: every plan entry is a setting, and the only settings without one are InvalidatorShotGuard (new, no CompatShield copy) and OutdatedHookGuard",
+            Keys.Except(Plan.GameEntries).SequenceEqual(new[] { "InvalidatorShotGuard", "OutdatedHookGuard" }) && Plan.GameEntries.All(Keys.Contains));
         var none = Plan.For(on, CompatShieldCheck.From(null), false);
         Check("stepaside: without CompatShield every guard runs and nothing is logged", Plan.GameEntries.All(none.Run) && none.SteppedAside.Count == 0);
         var nul = Plan.For(on, null, false);
@@ -504,9 +507,11 @@ public static partial class Program {
             Patcher.OnAssemblyLoad(me);
             var c = Mine(n);
             foreach (var l in c) Console.WriteLine("  C first plugin: " + l);
-            var skipOrder = c.Select(l => GameKeys.FirstOrDefault(e => l == "[Info:GameGuards] " + SkipLine(e))).ToList();
-            Check("dispatch: with CompatShield's copies on, the first plugin logs only the 12 game skip lines, in order",
-                skipOrder.All(e => e != null) && skipOrder.SequenceEqual(GameKeys) && asked == 1);
+            // InvalidatorShotGuard has no CompatShield copy, so it goes in either way (here it can't find the stand-ins' run event).
+            var cNew = c.Where(l => l.Contains("Invalidator shot guard")).ToList();
+            var skipOrder = c.Except(cNew).Select(l => GameKeys.FirstOrDefault(e => l == "[Info:GameGuards] " + SkipLine(e))).ToList();
+            Check("dispatch: with CompatShield's copies on, the first plugin logs the 12 game skip lines in order, then goes on to InvalidatorShotGuard",
+                skipOrder.All(e => e != null) && skipOrder.SequenceEqual(GameKeys) && asked == 1 && cNew.Count == 1 && c.Last() == cNew[0]);
             Check("dispatch: ... and applies nothing (HookGuardRuns 0, GameGuardRuns 1)", Patcher.HookGuardRuns == 0 && applied == 0 && Patcher.GameGuardRuns == 1
                 && GameKeys.All(e => FirstMark(c, e) < 0));
             Patcher.OnAssemblyLoad(me);
@@ -574,7 +579,7 @@ public static partial class Program {
         var hook = Body("static void TryHookGuard(", "/// <summary>The guards CompatShield applied");
         int applyCalls = 0, hookCalls = 0;
         C("dispatchguard: every Apply call in ApplyGameGuards and TryHookGuard is wrapped by Guarded or try",
-            apply != null && hook != null && Wrapped(apply, out applyCalls) == 0 && Wrapped(hook, out hookCalls) == 0 && applyCalls == 12 && hookCalls == 1);
+            apply != null && hook != null && Wrapped(apply, out applyCalls) == 0 && Wrapped(hook, out hookCalls) == 0 && applyCalls == 13 && hookCalls == 1);
 
         // The same in the build: no Apply is called from ApplyGameGuards itself; each lambda goes straight to Guarded.
         using (var m = Cecil.ModuleDefinition.ReadModule(typeof(Patcher).Assembly.Location)) {
@@ -589,8 +594,8 @@ public static partial class Program {
                 int inLambdas = lambdas.Sum(l => l.Body.Instructions.Count(i => i.Operand is Cecil.MethodReference r && isApply(r)));
                 return !direct && toGuarded && fns.Count == want && inLambdas == want;
             }
-            C("dispatchguard: in the build, ApplyGameGuards calls no Apply itself and passes 12 lambdas, one Apply each, to Guarded",
-                Ok("ApplyGameGuards", 12, r => r.Name == "Apply" && r.DeclaringType.Namespace == "GameGuards"));
+            C("dispatchguard: in the build, ApplyGameGuards calls no Apply itself and passes 13 lambdas, one Apply each, to Guarded",
+                Ok("ApplyGameGuards", 13, r => r.Name == "Apply" && r.DeclaringType.Namespace == "GameGuards"));
             C("dispatchguard: ... and TryHookGuard passes its one hook-guard call to Guarded",
                 Ok("TryHookGuard", 1, r => r.Name == "Invoke" && r.DeclaringType.Name.StartsWith("Action")));
         }
@@ -801,7 +806,7 @@ public static partial class Program {
             var runTime = new[] { ("BlastTargetGuard", "OnRunStart"), ("BlastTargetGuard", "PatchGuard"), ("BlastTargetGuard", "Finalizer"), ("StatsRetryGuard", "OnRunStart"),
                 ("StatsRetryGuard", "Tick"), ("OverlapHitGuard", "OnRunStart"), ("DotTickGuard", "OnRunStart"), ("BulletHitGuard", "OnRunStart"), ("TotemTetherGuard", "OnRunStart"),
                 ("TotemTetherGuard", "Prefix"), ("HookReelGuard", "Start"), ("HookReelGuard", "Prefix"), ("SoundTracer", "Tick"), ("SoundTracer", "OnObjectGone"),
-                ("SoundTracer", "PostEventPostfix"), ("FlowerRootFix", "Prefix"), ("StunDurationFix", "Prefix") };
+                ("SoundTracer", "PostEventPostfix"), ("FlowerRootFix", "Prefix"), ("StunDurationFix", "Prefix"), ("InvalidatorShotGuard", "OnRunStart"), ("InvalidatorShotGuard", "PatchGuard"), ("InvalidatorShotGuard", "Finalizer") };
             var onPath = runTime.Where(x => Reached(x.Item1, x.Item2)).Select(x => x.Item1 + "." + x.Item2).ToList();
             Check("loadpath: run-time code (run-start handlers, patches, ticks) isn't on the load path" + (onPath.Count > 0 ? ": " + string.Join(", ", onPath) : ""), onPath.Count == 0);
             // The run-start guards only subscribe at load and patch at the first run start: Harmony.Patch on the load path can run a
@@ -810,8 +815,8 @@ public static partial class Program {
             bool Patches(string type) => Body(T("GameGuards." + type)?.Methods.FirstOrDefault(x => x.Name == "Apply"))
                 .Any(i => i.Operand is Cecil.MethodReference r && ((r.DeclaringType.FullName == "HarmonyLib.Harmony" && r.Name == "Patch")
                     || (r.DeclaringType.FullName == "GameGuards." + type && (r.Name == "Patch" || r.Name == "PatchGuard"))));
-            var subscribers = new[] { "BlastTargetGuard", "StatsRetryGuard", "OverlapHitGuard", "DotTickGuard", "BulletHitGuard", "TotemTetherGuard", "HookReelGuard" };
-            Check("loadpath: the seven run-start guards don't patch at load", subscribers.All(x => !Patches(x)));
+            var subscribers = new[] { "BlastTargetGuard", "StatsRetryGuard", "OverlapHitGuard", "DotTickGuard", "BulletHitGuard", "TotemTetherGuard", "HookReelGuard", "InvalidatorShotGuard" };
+            Check("loadpath: the eight run-start guards don't patch at load", subscribers.All(x => !Patches(x)));
             Check("loadpath: the asset redirect, REX flower, stun, quit-crash and outdated-hook guards do (the control for that check)",
                 new[] { "AssetRedirect", "FlowerRootFix", "StunDurationFix", "QuitCrashGuard", "HookShield" }.All(Patches));
             Check("loadpath: no MonoBehaviour of its own (CompatShield 1.4.8-1.4.10 crashed at launch creating one at load)",

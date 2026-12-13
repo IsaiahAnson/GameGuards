@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 (2026-12-09)
+
+- New guard, `InvalidatorShotGuard`: a Solus Invalidator with no character motor fired its lobbed shot again every physics tick (15,595 errors and a looping explosion sound on 2026-12-09). The one error from its self-push is caught, so the attack ends after one shot. New in Game Guards, so it has nothing to copy from `local.compatshield.cfg` and applies with CompatShield installed too.
+- Not tested in game yet.
+
 ## 0.1.0 (2026-12-06)
 
 - First build, split out of CompatShield: the seven error-loop guards, the outdated-hook guard, the moved-asset redirect, the quit crash guard, the looping-sound guard and the two combat guards (stun timing, REX's root flower), with the same code apart from the hand-off below.
