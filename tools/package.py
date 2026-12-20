@@ -64,7 +64,10 @@ with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     z.writestr("manifest.json", json.dumps(manifest, indent=2))
     if ICON.exists():
         z.write(ICON, "icon.png")
-    z.write(ROOT / "README.md", "README.md")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    if not test:
+        readme = readme.replace('src="icon.png"', 'src="https://raw.githubusercontent.com/IsaiahAnson/GameGuards/main/icon.png"')
+    z.writestr("README.md", readme.encode("utf-8"))
     z.write(ROOT / "CHANGELOG.md", "CHANGELOG.md")
     z.write(LICENSE, "LICENSE")
     z.write(DLL, "patchers/GameGuards.dll")

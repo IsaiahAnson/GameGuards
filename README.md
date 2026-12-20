@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/IsaiahAnson/GameGuards/main/icon.png" alt="Game Guards Icon" width="128" height="128" />
+  <img src="icon.png" alt="Game Guards Icon" width="128" height="128" />
 </p>
 
 <h1 align="center">Game Guards</h1>
