@@ -1807,6 +1807,20 @@ public static partial class Program {
             (string)impl.EvaluateKey("RoR2/Base/BeetleGuard/BeetleGuardBody.prefab") == "RoR2/Base/BeetleGuard/BeetleGuardBody.prefab");
         Check("assets: non-game keys unchanged",
             (string)impl.EvaluateKey("86212504c7e9f468db2300dc5932dc17") == "86212504c7e9f468db2300dc5932dc17" && impl.EvaluateKey(42) is int);
+        const string chest = "RoR2/DLC2/Items/LowerPricedChests/LowerPricedChestsRegenTransformationNotificationPanel.prefab";
+        const string repair = "RoR2/DLC3/UI/DroneRepairNotificationPanel.prefab";
+        Check("assets: internal path for chest panel resolves to its catalog key",
+            (string)impl.EvaluateKey("Assets/" + chest) == chest);
+        Check("assets: internal path for moved drone panel resolves to its catalog key",
+            (string)impl.EvaluateKey("Assets/RoR2/DLC3/UI/NotificationPanels/DroneRepairNotificationPanel.prefab") == repair);
+        const string existing = "Assets/RoR2/Custom/Panel.prefab";
+        const string ambiguous = "Assets/RoR2/Old/View.prefab";
+        const string foreign = "Assets/Example/Panel.prefab";
+        redirect.GetMethod("BuildIndex").Invoke(null, new object[] { new object[] {
+            existing, "RoR2/Current/Panel.prefab", "RoR2/One/View.prefab", "RoR2/Two/View.prefab" } });
+        Check("assets: catalogued Assets/RoR2 key wins", (string)impl.EvaluateKey(existing) == existing);
+        Check("assets: ambiguous internal path left alone", (string)impl.EvaluateKey(ambiguous) == ambiguous);
+        Check("assets: other Assets namespaces left alone", (string)impl.EvaluateKey(foreign) == foreign);
         // The log checks Run() makes at its end for this block.
         Check("assets: redirect announced", logs.Exists(l => l.Contains("moved game asset paths now load from their new location")));
         Check("assets: moves logged, capped at 25", logs.FindAll(l => l.Contains("Assets: 'RoR2/")).Count == 25);

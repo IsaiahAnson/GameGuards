@@ -27,8 +27,8 @@
 
   <!-- Thunderstore AI disclosure: wiki.thunderstore.io/llms-and-ai-generated-files -->
   <ItemGroup>
-    <AssemblyMetadata Include="AI_Assisted_Creation" Value="This assembly was created with the assistance of Generative AI: the code was written with Claude under the author's direction." />
-    <AssemblyMetadata Include="AI_Model_Vendor" Value="Anthropic (Claude)" />
+    <AssemblyMetadata Include="AI_Assisted_Creation" Value="This assembly was created with the assistance of Generative AI: the code was written with Claude and Codex under the author's direction." />
+    <AssemblyMetadata Include="AI_Model_Vendor" Value="Anthropic (Claude), OpenAI (Codex)" />
   </ItemGroup>
 
   <!-- Use the cached .NET Framework reference assemblies directly, so building never needs a download. -->
