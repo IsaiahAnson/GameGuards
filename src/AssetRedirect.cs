@@ -1,6 +1,5 @@
 // Game Guards: a mod asking for a game asset by its pre-update path gets it from the new path.
-// Copied from CompatShield.cs (AssetRedirect) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (AssetRedirect). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

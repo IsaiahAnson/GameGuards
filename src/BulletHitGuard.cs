@@ -1,6 +1,5 @@
 // Game Guards: a bullet error no longer makes an item fire again every tick.
-// Copied from CompatShield.cs (BulletHitGuard) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (BulletHitGuard). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

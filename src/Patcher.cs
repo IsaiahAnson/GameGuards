@@ -1,4 +1,4 @@
-// Game Guards: a BepInEx 5 preloader patcher for Risk of Rain 2, split out of CompatShield (CompatShield issue #17).
+// Game Guards: a BepInEx 5 preloader patcher for Risk of Rain 2, originally split out of CompatShield.
 // Guards for game code that repeats an error every physics tick, crashes at quit, or stops a mod loading after a game
 // update. They aim at the game's own code, not at one mod. Every change is made in memory; nothing on disk is touched
 // apart from this piece's settings file.
@@ -221,7 +221,7 @@ namespace GameGuards
 
         /// <summary>
         /// What else each shared CompatShield key turns off there, for entries no piece carries yet, so the hand-over line can say
-        /// so (docs/split/PLAN.md lists where each of them is going).
+        /// so.
         /// </summary>
         public static readonly Dictionary<string, string> AlsoTurnsOff = new Dictionary<string, string>
         {

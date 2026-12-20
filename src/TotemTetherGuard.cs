@@ -1,6 +1,5 @@
 // Game Guards: a Sacrifice totem whose first pick is gone no longer throws every tick.
-// Copied from CompatShield.cs (TotemTetherGuard) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (TotemTetherGuard). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

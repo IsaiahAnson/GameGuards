@@ -1,6 +1,5 @@
 // Game Guards: a damage zone that hits an error keeps its timer and still expires.
-// Copied from CompatShield.cs (OverlapHitGuard) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (OverlapHitGuard). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

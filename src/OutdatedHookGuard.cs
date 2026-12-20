@@ -1,6 +1,5 @@
 // Game Guards: a hook an update broke is skipped so the rest of that mod keeps loading.
-// Copied from CompatShield.cs (HookShield) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (HookShield). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;
