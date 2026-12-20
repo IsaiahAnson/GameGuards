@@ -9,7 +9,7 @@ namespace Mentalize.Shared
 {
     /// <summary>
     /// A piece's first launch copies its settings from CompatShield's file, so a player who tuned CompatShield keeps the same
-    /// values (docs/split/PLAN.md, "Settings"). Only the piece's own keys are read; the old file is never changed.
+    /// values. Only this patcher's own keys are read; the old file is never changed.
     /// </summary>
     internal static class SettingsImport
     {

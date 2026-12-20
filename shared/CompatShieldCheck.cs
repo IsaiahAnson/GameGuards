@@ -1,5 +1,5 @@
 // Shared by the pieces of the CompatShield split: compiled into each piece as source, so no piece needs another mod.
-// See docs/split/PLAN.md ("Shared code", "No double patching"). AI disclosure: written with Claude (Anthropic) under the
+// Compiled into standalone patchers with no extra dependency. AI disclosure: written with Claude (Anthropic) under the
 // author's direction.
 using System;
 using System.Linq;

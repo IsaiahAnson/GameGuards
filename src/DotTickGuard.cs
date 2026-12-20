@@ -1,6 +1,5 @@
 // Game Guards: one error in a damage-over-time tick no longer loses the other attackers' damage.
-// Copied from CompatShield.cs (DotTickGuard) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (DotTickGuard). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Game Guards: BepInEx 5 preloader patcher for Risk of Rain 2, one piece of the CompatShield split. Build: dotnet build -c Release -->
+  <!-- Game Guards: BepInEx 5 preloader patcher for Risk of Rain 2. Build: dotnet build -c Release -->
   <PropertyGroup>
     <!-- netstandard2.1 is what ships to the game; net472 exists so tests\ggtest can run on Windows' .NET Framework. -->
     <TargetFrameworks>netstandard2.1;net472</TargetFrameworks>

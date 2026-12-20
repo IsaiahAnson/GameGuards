@@ -1,6 +1,5 @@
 // Game Guards: shared helpers for the per-target hit guards.
-// Copied from CompatShield.cs (HitShape) for the split (CompatShield issue #17). Keep the two copies in step until
-// CompatShield drops this entry. AI disclosure: written with Claude (Anthropic) under the author's direction.
+// Originally split out of CompatShield (HitShape). AI disclosure: written with Claude (Anthropic) under the author's direction.
 
 using System;
 using System.Collections;
