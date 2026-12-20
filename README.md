@@ -33,7 +33,7 @@
 
 None of the error-loop guards cures whatever caused the underlying error: they stop the repeat and log one line naming it so the rest of the tick, hit, or stage can keep running.
 
-> **Test status:** Tested in single player on Risk of Rain 2 `1.5.1` (`2026-12-06`, round 2 in a large modded profile: all startup checks passed with no `not applied` lines; totem tether, DoT, blast, and outdated-hook guards all triggered cleanly in play). Minimal-profile and multiplayer sessions have not been tested yet.
+> **Test status:** Single-player checks on Risk of Rain 2 `1.5.1` covered a minimal setup and modded runs. Six guards attach during loading and seven at run start. The checks observed moved assets, outdated hooks, sound cleanup and REX root removal. Native shutdown and multiplayer still need verification.
 
 ---
 
@@ -153,7 +153,7 @@ Licensed under the **[PolyForm Noncommercial License 1.0.0](https://github.com/I
 
 ## Credits
 
-- **AI Assistance:** This patcher's code was written with AI assistance (Claude, by Anthropic) under the author's direction.
+- **AI Assistance:** The patcher was written with Claude by Anthropic under the author's direction. OpenAI Codex assisted with verification and documentation.
 
 <img alt="Claude" src="https://img.shields.io/badge/claude-%23D97757.svg?style=flat-square&logo=claude&logoColor=white" />
 

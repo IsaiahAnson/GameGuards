@@ -1,4 +1,4 @@
-// Game Guards checks copied from CompatShield's tests/shieldtest/Program.cs (split issue #17) by a script:
+// Game Guards checks adapted from the CompatShield test suite by a script.
 // BlastGuardCheck without its BlastChainCap part (Hang Limits), TracerCheck without its LagTracer part, and the
 // HookShield, AssetRedirect, FlowerRootFix and StunDurationFix parts of shieldtest's Run(), each made its own check.
 // Keep them in step with the shieldtest originals until CompatShield drops these entries.
