@@ -18,7 +18,7 @@ namespace GameGuards
     /// The October 2026 update moved hundreds of game assets to new Addressables paths (RoR2/Base/Beetle/BeetleGuardBody.prefab
     /// is now RoR2/Base/BeetleGuard/BeetleGuardBody.prefab, cloud textures moved to Common/TiledTextures, ...), so mods
     /// loading an old path get an InvalidKeyException and lose that asset. Every key-based Addressables load passes
-    /// through AddressablesImpl.EvaluateKey: when it returns a RoR2/... path the catalogs don't have, swap in the asset's
+    /// through AddressablesImpl.EvaluateKey: when it returns a RoR2/... or Assets/RoR2/... path the catalogs don't have, swap in the asset's
     /// new path, but only when exactly one RoR2/... key with that file name exists. Everything else passes through.
     /// </summary>
     public static class AssetRedirect
@@ -70,10 +70,15 @@ namespace GameGuards
             decided.Clear();
         }
 
-        /// <summary>The new path for a moved RoR2/... key, or null to leave the key alone.</summary>
+        // Mods may use a Unity internal asset path instead of an Addressables key.
+        // Only consider game roots. A registered key always wins, including Assets/RoR2/.
+        static bool IsGamePath(string key) =>
+            key.StartsWith("RoR2/", StringComparison.Ordinal) || key.StartsWith("Assets/RoR2/", StringComparison.Ordinal);
+
+        /// <summary>The single matching game key, or null to leave the request alone.</summary>
         public static string Redirect(string key)
         {
-            if (!key.StartsWith("RoR2/", StringComparison.Ordinal) || known.Contains(key)) return null;
+            if (!IsGamePath(key) || known.Contains(key)) return null;
             if (decided.TryGetValue(key, out var cached)) return cached;
             byFile.TryGetValue(key.Substring(key.LastIndexOf('/') + 1).ToLowerInvariant(), out var target);
             decided[key] = target;
@@ -84,7 +89,7 @@ namespace GameGuards
 
         static void Postfix(ref object __result)
         {
-            if (failed || !(__result is string key) || !key.StartsWith("RoR2/", StringComparison.Ordinal)) return;
+            if (failed || !(__result is string key) || !IsGamePath(key)) return;
             try
             {
                 lock (gate)

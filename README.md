@@ -58,7 +58,7 @@ In these spots, the game normally cleans up only after work that can throw, so o
 | Situation | What the guard does | Who needs it | Setting |
 | --- | --- | --- | --- |
 | A hook no longer matches the current game version, stopping the rest of a mod from loading | Skips that one hook, logs a warning, and ignores removing a hook that was never added. Leaves a mod's hooks to that mod's own patcher when one handles them | Every PC | `OutdatedHookGuard` |
-| A mod requests a game asset by a path moved in game `1.5.0` | Loads from the new path when exactly one matching asset filename exists; passes everything else through | Every PC | `MovedAssetRedirect` |
+| A mod requests a missing `RoR2/` key or an internal `Assets/RoR2/` path | Loads from the new path when exactly one matching asset filename exists; passes everything else through | Every PC | `MovedAssetRedirect` |
 
 ### 3. Sound
 
@@ -153,7 +153,7 @@ Licensed under the **[PolyForm Noncommercial License 1.0.0](https://github.com/I
 
 ## Credits
 
-- **AI Assistance:** The patcher was written with Claude by Anthropic under the author's direction. OpenAI Codex assisted with verification and documentation.
+- **AI Assistance:** The patcher was written with Claude by Anthropic and Codex by OpenAI under the author's direction.
 
 <img alt="Claude" src="https://img.shields.io/badge/claude-%23D97757.svg?style=flat-square&logo=claude&logoColor=white" />
 

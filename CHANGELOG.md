@@ -2,6 +2,7 @@
 
 ## 0.1.0 (2026-12-06)
 
+- The moved-asset redirect also accepts missing `Assets/RoR2/` paths with exactly one matching game key. This restores the chest and drone repair notification panels on game 1.5.1.
 - First standalone build, split out of CompatShield: the seven error-loop guards, the outdated-hook guard, the moved-asset redirect, the quit crash guard, the looping-sound guard, and the two combat guards (stun timing, REX's root flower).
 - One setting per guard in `Mentalize.GameGuards.cfg`. Copies matching values from `local.compatshield.cfg` on first launch when present and skips any entry already enabled in CompatShield to prevent double-patching.
 - The outdated-hook guard leaves a mod's hooks to that mod's own unofficial patcher when that patcher handles them.
