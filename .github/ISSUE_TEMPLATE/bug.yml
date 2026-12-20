@@ -1,0 +1,40 @@
+name: Bug
+description: Something went wrong with Game Guards
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: And what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: The game and Game Guards.
+      placeholder: "game 1.5.1, Game Guards 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: players
+    attributes:
+      label: Single player or multiplayer?
+      options:
+        - Single player
+        - Multiplayer, I was hosting
+        - Multiplayer, I joined
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: Log file, screenshots or clips
+      description: Drag in BepInEx/LogOutput.log from your profile folder. It can include your Windows user name, so check it first if that matters to you.
