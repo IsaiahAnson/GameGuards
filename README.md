@@ -33,7 +33,7 @@
 
 None of the error-loop guards cures whatever caused the underlying error: they stop the repeat and log one line naming it so the rest of the tick, hit, or stage can keep running.
 
-> **Test status:** Single-player checks on Risk of Rain 2 `1.5.1` covered a minimal setup and modded runs. Six guards attach during loading and seven at run start. The checks observed moved assets, outdated hooks, sound cleanup and REX root removal. Native shutdown and multiplayer still need verification.
+> **Test status:** Single-player testing on Risk of Rain 2 `1.5.1.1` covered minimal and modded profiles. Six guards attached during loading and seven at run start. Tests verified asset redirects, obsolete hook handling and sound cleanup. All three surviving enemies were free when the REX flower expired. Unity logged the same 13 EntangleOrbEffect pool errors with Game Guards off and on. Native shutdown and multiplayer remain unverified.
 
 ---
 
