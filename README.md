@@ -5,11 +5,11 @@
 <h1 align="center">Game Guards</h1>
 
 <p align="center">
-  <strong>BepInEx 5 preloader patcher that guards Risk of Rain 2 against repeating error loops, a quit crash, outdated hooks, moved assets, and orphan looping sounds.</strong>
+  <strong>13 configurable guards for repeating errors, loading failures, sound cleanup and combat in Risk of Rain 2.</strong>
 </p>
 
 <p align="center">
-  <img alt="Game" src="https://img.shields.io/badge/Game-Risk%20of%20Rain%202%201.5.x-0f766e?style=flat-square" />
+  <img alt="Game" src="https://img.shields.io/badge/Game-Risk%20of%20Rain%202%201.5.1.1-0f766e?style=flat-square" />
   <img alt="Framework" src="https://img.shields.io/badge/Framework-BepInEx%205%20Preloader-1e3a5f?style=flat-square" />
   <img alt="Patches" src="https://img.shields.io/badge/Patches-In--Memory%20Only-10b981?style=flat-square" />
   <a href="https://github.com/IsaiahAnson/GameGuards/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-d97706?style=flat-square" /></a>
@@ -22,18 +22,19 @@
 
 ---
 
-**Game Guards** adds 13 independent, toggleable guards around Risk of Rain 2 code paths that can repeat an error every physics tick, drop the rest of a hit, leave looping sounds running, crash during quit, or stop a mod loading after a game update.
+## 0.1.0 public beta
 
-## Overview
+**Game Guards** helps a modded run continue when a broken hook, missing asset or repeated error interrupts loading or combat. It runs in memory as a BepInEx 5 preloader patcher. You can switch each guard on or off.
 
-- **13 Independent Guards:** Every guard has its own `true`/`false` toggle in `BepInEx\config\Mentalize.GameGuards.cfg`.
-- **In-Memory Only:** Never edits game files or other mods' files on disk; removing it undoes everything.
-- **No Balance Changes:** Doesn't touch damage numbers, items, or drop rates (only lets the rest of an error-interrupted hit or tick finish).
-- **Zero Side Effects:** Makes no network requests and collects no data.
+> **Tested in single player on Risk of Rain 2 1.5.1.1.** Multiplayer and normal game shutdown with Wwise remain unverified. Tests confirmed that the audio hooks loaded and ordinary callbacks continued. The test harness intercepts quit, so it cannot verify the quit crash guard during native shutdown.
+>
+> **Known REX issue.** All three surviving enemies lost their roots when the flower expired. Unity logged the same 13 `EntangleOrbEffect` pool errors with Game Guards disabled and enabled. You may still see these errors.
 
-None of the error-loop guards cures whatever caused the underlying error: they stop the repeat and log one line naming it so the rest of the tick, hit, or stage can keep running.
+## What to expect
 
-> **Test status:** Single-player testing on Risk of Rain 2 `1.5.1.1` covered minimal and modded profiles. Six guards attached during loading and seven at run start. Tests verified asset redirects, obsolete hook handling and sound cleanup. All three surviving enemies were free when the REX flower expired. Unity logged the same 13 EntangleOrbEffect pool errors with Game Guards off and on. Native shutdown and multiplayer remain unverified.
+- Six guards attach while loading and seven at run start. Tests covered minimal and modded profiles, including asset redirects, outdated hooks and sound cleanup.
+- A guard can let a hit or game update finish after an error. It logs the problem so you can identify the cause. Damage formulas and drop rates stay the same.
+- Game Guards makes no network requests and collects no player data. It writes its own configuration and leaves game and mod files alone.
 
 ---
 
@@ -64,7 +65,7 @@ In these spots, the game normally cleans up only after work that can throw, so o
 
 | Situation | What the guard does | Who needs it | Setting |
 | --- | --- | --- | --- |
-| A sound callback still queued after the sound engine shuts down crashes the game on quit | Skips draining leftover callbacks after shutdown | Every PC | `QuitCrashGuard` |
+| A callback left in the queue after the sound engine shuts down can crash the game on quit | Skips draining leftover callbacks after shutdown | Every PC | `QuitCrashGuard` |
 | A looping sound keeps playing after the object that started it is destroyed | Tracks loop-type sound events per object and fades them out over 250 ms when the object is unregistered (one-shots are left alone) | Every PC | `OrphanSoundGuard` |
 
 ### 4. Combat
@@ -78,17 +79,19 @@ In these spots, the game normally cleans up only after work that can throw, so o
 
 ## Install
 
-- **Mod Manager (Recommended):** Install with r2modman, Thunderstore Mod Manager, or Gale. This is a **BepInEx 5 preloader patcher**, so `GameGuards.dll` lands under `BepInEx\patchers\`, not `BepInEx\plugins\`.
-- **Multiplayer:** Every player should install it, because loading, sound, stat-retry, totem, and grapple guards run on each PC.
-- **Uninstall:** Remove it in your mod manager (or delete the DLL). Nothing is left behind except `BepInEx\config\Mentalize.GameGuards.cfg`.
+We recommend testing in a copy of your mod manager profile. Try the same setup with this patcher enabled and disabled.
+
+- Install with r2modman, Thunderstore Mod Manager or Gale. This BepInEx 5 preloader patcher belongs under `BepInEx\patchers\`. Look for `GameGuards.dll` there after installation.
+- **Multiplayer remains unverified.** For a private test, install the same version on every PC. Loading, sound, stat retries, tethers and grapples run locally.
+- **To roll back**, close the game, disable or remove Game Guards in your mod manager, then restart. The settings file `BepInEx\config\Mentalize.GameGuards.cfg` stays in your profile.
 
 ### Compatibility with Similar Mods
 
 All guards check for their expected game code before patching and log `not applied` if the game changes.
 
-- **MiscFixes (`SetStateOnHurt.GetModifiedDuration`):** Safe together. Because Game Guards runs as a preloader patcher, its prefix runs first and populates the duration list so the stun keeps its duration while MiscFixes lets vanilla run.
-- **BaseGameFixes (`SetStateOnHurt.GetModifiedDuration`):** Safe together. Both check whether the duration list is null before populating it; whichever runs second is a no-op.
-- **LoopingSoundFix:** Different hooks (`GameGuards` postfixes `AkSoundEngine.PostEvent` and prefixes `HG.AkGameObjManager.UnregisterDelayed` for a 250 ms fade on loop-named events; `LoopingSoundFix` hooks `AkSoundEngine.UnregisterGameObj*` and stops all active playing IDs on the object, including one-shots). Safe together; `OrphanSoundGuard` is gentler while `LoopingSoundFix` also catches loop sounds without `loop`/`_LP`/`Idle` in the event name.
+- **MiscFixes 1.6.2** allows the game to handle a stun once Game Guards has populated the duration list.
+- **BaseGameFixes 1.0.19** also checks for a missing duration list. Once one patcher supplies it, the other leaves it alone.
+- **LoopingSoundFix 1.1.1** stops sounds when the audio object is unregistered. Game Guards targets looping sounds with a 250 ms fade. A single-player test with all three mods present confirmed the fade.
 
 ---
 
@@ -112,7 +115,7 @@ Every setting defaults to `true` in `BepInEx\config\Mentalize.GameGuards.cfg`. S
 
 ## Troubleshooting
 
-Report problems on [Game Guards' GitHub issues page](https://github.com/IsaiahAnson/GameGuards/issues). Include your game version, whether you were hosting or joining, and attach `BepInEx\LogOutput.log`.
+Use the [bug report form](https://github.com/IsaiahAnson/GameGuards/issues/new?template=bug.yml). Include the game and patcher versions, your role, changed settings and steps to reproduce. If possible, compare with the patcher disabled in a duplicate profile. Share only relevant lines from `BepInEx\LogOutput.log` after removing names, account IDs and local paths.
 
 In the log, look for `[GameGuards]`. Before reporting a mod loading issue or missing asset to another mod's author, check whether `OutdatedHookGuard` skipped a hook or `MovedAssetRedirect` redirected a path.
 
@@ -135,7 +138,7 @@ In the log, look for `[GameGuards]`. Before reporting a mod loading issue or mis
 ## Documentation
 
 - **[Changelog](https://github.com/IsaiahAnson/GameGuards/blob/main/CHANGELOG.md):** Release history and build notes.
-- **[Testing](https://github.com/IsaiahAnson/GameGuards/blob/main/TESTING.md):** Offline checks, in-game runs, and pending test items.
+- [Testing history and offline checks](https://github.com/IsaiahAnson/GameGuards/blob/main/TESTING.md). See the beta notes above for current coverage.
 - **[Contributing](https://github.com/IsaiahAnson/GameGuards/blob/main/CONTRIBUTING.md):** Rules for bug reports and pull requests.
 
 ---

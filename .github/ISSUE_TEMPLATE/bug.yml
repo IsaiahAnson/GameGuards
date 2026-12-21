@@ -20,7 +20,7 @@ body:
     attributes:
       label: Versions
       description: The game and Game Guards.
-      placeholder: "game 1.5.1, Game Guards 0.1.0"
+      placeholder: "game 1.5.1.1, Game Guards 0.1.0"
     validations:
       required: true
   - type: dropdown
@@ -34,7 +34,21 @@ body:
     validations:
       required: true
   - type: textarea
+    id: setup
+    attributes:
+      label: Beta test details
+      description: Which guards or defaults did you change? For a quit issue, describe how you exited and whether the game process remained open.
+  - type: dropdown
+    id: comparison
+    attributes:
+      label: Does this also happen with the patcher disabled?
+      options:
+        - I have not compared
+        - It happens in both cases
+        - It only happens with the patcher enabled
+        - Results vary
+  - type: textarea
     id: media
     attributes:
-      label: Log file, screenshots or clips
-      description: Drag in BepInEx/LogOutput.log from your profile folder. It can include your Windows user name, so check it first if that matters to you.
+      label: Relevant log lines, screenshots or clips
+      description: Share the relevant section of BepInEx/LogOutput.log. Remove personal names, account IDs and local paths from logs and images first.

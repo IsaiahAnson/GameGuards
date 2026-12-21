@@ -2,6 +2,14 @@
 
 This is a checklist for the maintainer. The package script only builds local files.
 
+## Public beta 0.1.0
+
+Keep the version number at `0.1.0`. Identify the beta in the package description, README and changelog. Use the same DLL that passed single-player testing. If it changes, rerun the affected tests before distribution.
+
+Disclose the REX effect errors seen with the patcher off and on. Multiplayer and normal Wwise shutdown still need separate tests. Leave any unverified checks open. Obtain explicit approval for a beta with those limitations before publishing.
+
+## Release checks
+
 - [ ] Build the intended revision in Release and run the offline checks. Record any skipped tests and the exact game and dependency versions.
 - [ ] Test normal shutdown with Wwise on a disposable installation and test a private lobby with the same build on each PC. A harness that intercepts quit cannot validate native teardown.
 - [ ] Verify the README describes the behavior actually tested and clearly names any remaining limitations.
