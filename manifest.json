@@ -2,7 +2,7 @@
   "name": "GameGuards",
   "version_number": "0.1.0",
   "website_url": "https://github.com/IsaiahAnson/GameGuards",
-  "description": "In-memory BepInEx preloader guards for Risk of Rain 2: repeating error loops, a quit crash, outdated hooks, moved asset paths, orphan looping sounds, and two combat null-target guards.",
+  "description": "Public beta. 13 configurable Risk of Rain 2 guards for repeating errors, outdated hooks, moved assets, sound cleanup and combat. Tested in single player. Multiplayer and native shutdown remain unverified.",
   "dependencies": [
     "bbepis-BepInExPack-5.4.2122"
   ]
