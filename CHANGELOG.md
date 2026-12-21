@@ -6,4 +6,4 @@
 - First standalone build, split out of CompatShield: the seven error-loop guards, the outdated-hook guard, the moved-asset redirect, the quit crash guard, the looping-sound guard, and the two combat guards (stun timing, REX's root flower).
 - One setting per guard in `Mentalize.GameGuards.cfg`. Copies matching values from `local.compatshield.cfg` on first launch when present and skips any entry already enabled in CompatShield to prevent double-patching.
 - The outdated-hook guard leaves a mod's hooks to that mod's own unofficial patcher when that patcher handles them.
-- Tested in single player on Risk of Rain 2 `1.5.1` (`2026-12-06`, round 2 in a large modded profile). Minimal-profile and multiplayer checks still pending.
+- Tested in single player on Risk of Rain 2 `1.5.1.1` with minimal and modded profiles. REX released all surviving targets. The same Unity effect errors occurred with the patcher off and on. Native shutdown and multiplayer remain unverified.
