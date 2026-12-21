@@ -3,7 +3,7 @@
 Game Guards is a BepInEx 5 preloader patcher for Risk of Rain 2 by Mentalize, split out of CompatShield with
 the same code. It guards the game's own code: errors that repeat every physics tick, a crash at quit, hooks and
 asset paths an update broke, looping sounds left behind, and two combat spots that throw. It aims at game code,
-not at one mod. It is a private test build. `README.md` describes every guard.
+not at one mod. Version 0.1.0 is a public beta. `GUIDE.md` describes every guard.
 
 ## Parts
 
@@ -37,7 +37,7 @@ not at one mod. It is a private test build. `README.md` describes every guard.
    Code on the assembly-load path must not create or call Unity objects (`loadpath` checks the built DLL).
    A mod's own unofficial patch that skips its hooks keeps that job (`hookdefer`).
 8. **A wrong game version is left alone.** A guard whose target doesn't match logs "not applied" and changes
-   nothing. Each guard has its own setting, true by default, and the README table matches the code.
+   nothing. Each guard has its own setting, true by default, and the GUIDE.md table matches the code.
 9. **No network requests, no data collected.** Keep `Deterministic`, `PathMap` and the AI disclosure metadata.
 
 ## Working rules
